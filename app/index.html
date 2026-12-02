@@ -952,7 +952,7 @@ body.appmode .tabbar { height: calc(70px + env(safe-area-inset-bottom)); padding
 .home-nav .li > span.btn.sm { background: var(--bg2); }
 .h-done { width: 30px; height: 30px; border-radius: 50%; background: var(--pale); color: var(--brand); display: grid; place-items: center; }
 .h-done .ic { width: 16px; height: 16px; stroke-width: 2.4; }
-.home-nav { margin-top: 14px; }
+.home-nav { margin-top: 8px; }
 .tk-st { font-size: 12px !important; font-weight: 700; padding: 3px 10px; border-radius: 30px; margin: 2px 0; }
 .tk-st.on { background: var(--pale); color: var(--brand) !important; }
 .tk-st.off { background: var(--bg2); color: var(--muted) !important; }
@@ -2208,9 +2208,18 @@ const Guest = (() => {
       ${homeTickets()}
       ${homeNotice()}
       ${homeAfisha()}
+      <section class="block">
+        <div class="bh"><h3>Ежедневный вход</h3><span class="muted">${cs.streak ? `серия ${cs.streak} дн.` : 'начните серию'}</span></div>
+        <div class="days">${cs.rewards.map((r, i) => { const done = cs.claimedToday ? i <= cs.dayIdx : i < cs.dayIdx; const cur = !cs.claimedToday && i === cs.dayIdx; return `<div class="day ${done ? 'done' : ''} ${cur ? 'cur' : ''}"><i>${done ? icon('check') : '+' + r}</i><span>${i === 6 ? 'неделя' : 'день ' + (i + 1)}</span></div>`; }).join('')}</div>
+        ${cs.claimedToday ? '<p class="hint">Сегодня забрали. Завтра будет +' + cs.rewards[(cs.dayIdx + 1) % 7] + '</p>' : `<button class="btn primary" data-checkin>Забрать +${cs.rewards[cs.dayIdx]}</button>`}
+      </section>
+
+      <section class="game-tile" data-open="game">
+        <div class="gt-img" style="background-image:url(${PHOTOS.mascot})"></div>
+        <div class="gt-b"><span class="eyebrow">Игра</span><h3>Слалом</h3><p>${left > 0 ? `На этой неделе можно заработать ещё <b>${left}</b> ${pts(left)}` : 'Баллы этой недели собраны. Играйте на рекорд'}</p><span class="btn sm primary">${icon('play')} Играть</span></div>
+      </section>
+
       <section class="home-nav">
-        <div class="li btn-li">${icon('flame')}<div><b>Ежедневный вход</b><span>${cs.claimedToday ? `Серия ${cs.streak} дн. Завтра +${cs.rewards[(cs.dayIdx + 1) % 7]}` : `День ${cs.dayIdx + 1} из 7${cs.streak ? ` · серия ${cs.streak} дн.` : ''}`}</span></div>${cs.claimedToday ? `<span class="h-done">${icon('check')}</span>` : `<button class="btn sm primary" data-checkin>Забрать +${cs.rewards[cs.dayIdx]}</button>`}</div>
-        <button class="li btn-li" data-open="game">${icon('ski')}<div><b>Игра «Слалом»</b><span>${left > 0 ? `На этой неделе ещё ${left} ${pts(left)}` : 'Баллы этой недели собраны'}</span></div><span class="btn sm">Играть</span></button>
         <button class="li btn-li" data-open="orders">${icon('qr')}<div><b>Мои билеты</b><span>${(Store.s.orders || []).length ? (n => n ? 'действующих: ' + n : 'куплено в приложении: ' + Store.s.orders.length)(Store.s.orders.filter(o => Store.orderActive(o)).length) : 'Билеты, купленные в приложении'}</span></div>${icon('chev')}</button>
         <button class="li btn-li" data-gomap>${icon('passport')}<div><b>Паспорт курорта</b><span>${ps.count} из ${ps.total} станций${ps.next ? ` · ещё ${ps.next.need - ps.count} до +${fmt(ps.next.pts)}` : ' · все награды получены'}</span></div>${icon('chev')}</button>
         <button class="li btn-li" data-open="history">${icon('history')}<div><b>Операции</b><span>${last ? `${last.amount > 0 ? '+' : '−'}${fmt(Math.abs(last.amount))} · ${last.meta.title}` : 'Пока операций нет'}</span></div>${icon('chev')}</button>
@@ -3784,7 +3793,7 @@ const Editor = (() => {
     { who: 'Гость', t: 'Пройдите станции на карте', s: 'вкладка «Карта»: нажмите на бассейн или каток. Отсканируйте чеки бассейна и проката: 3 станции = +300', done: s => Store.stations().count >= 3 },
     { who: 'Кассир', t: 'Подтвердите день рождения', s: 'у Марии день рождения послезавтра. После проверки паспорта в будни откроется скидка 25%', done: s => !!(s.user && s.user.bdayVerified) },
     { who: 'Гость', t: 'Сыграйте в «Слалом»', s: 'на главной. До 20 баллов в неделю', done: s => !!s.game.byDay[Store.today()] },
-    { who: 'Гость', t: 'Заберите ежедневный вход', s: 'строка на главной. Переключите дату вперёд кнопкой сверху: серия растёт', done: s => s.checkin.last === Store.today() },
+    { who: 'Гость', t: 'Заберите ежедневный вход', s: 'на главной. Переключите дату вперёд кнопкой сверху: серия растёт', done: s => s.checkin.last === Store.today() },
     { who: 'Аналитика', t: 'Найдите свои операции', s: '«Кассы и контроль» → живой журнал. В «Правилах» поменяйте процент', done: () => false }
   ];
 
