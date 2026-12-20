@@ -10,16 +10,16 @@
 <use xlink:href="#pine" transform="translate(122 5) scale(.93)"/>
 <use xlink:href="#pine" transform="translate(156 21) scale(.8)"/>
 </g>
-<g id="chair" stroke="#9ebcbf" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g id="chair" stroke="#8badd6" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <path d="M-5 1L5-1M0 0v12q0 4 5 6l5 3q4 2 4 6v10l-1 5h-27l-1-5v-9q0-4 4-6l4-2"/><path d="M-14 34h28M-10 42v4m20-4v4"/><path d="M-13 39h26" stroke-width="4"/></g>
 <g id="cabin">
-<path d="M0 45V15L24 0l24 15v30" fill="#b5cdce"/><path d="M48 15h57v30H48" fill="#cfe2e2"/>
-<path d="M24 0h62l25 16H48Z" fill="#91b5b8"/><path d="M-4 17L24-1l25 17h61" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+<path d="M0 45V15L24 0l24 15v30" fill="#acc9e9"/><path d="M48 15h57v30H48" fill="#c9e2f9"/>
+<path d="M24 0h62l25 16H48Z" fill="#7fa6d3"/><path d="M-4 17L24-1l25 17h61" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
 <path d="M11 24h9v10h-9zm16 0h9v10h-9zM58 25h10v9H58zm22 0h10v9H80z" fill="#fff"/>
 </g>
 </defs>
-<path fill="#f3f8fa" d="M0 146Q120 97 257 145T569 207Q810 187 1010 154T1440 79V280H0Z"/>
-<g fill="#e6f0f3">
+<path fill="#f2f8ff" d="M0 146Q120 97 257 145T569 207Q810 187 1010 154T1440 79V280H0Z"/>
+<g fill="#e3f1ff">
 <use xlink:href="#wood" transform="translate(4 87) scale(.97 .73)"/><use xlink:href="#wood" transform="translate(167 123) scale(.65 .6)"/>
 <use xlink:href="#wood" transform="translate(284 152) scale(.66 .48)"/><use xlink:href="#wood" transform="translate(400 178) scale(.54 .33)"/>
 <use xlink:href="#wood" transform="translate(946 156) scale(.5 .44)"/><use xlink:href="#wood" transform="translate(1025 137) scale(.78 .55)"/>
@@ -27,16 +27,16 @@
 <path d="M0 131Q210 140 442 199Q619 242 860 197T1440 111V280H0Z"/>
 </g>
 <path fill="white" d="M0 165C347 150 453 245 823 208S1291 143 1440 144V280H0Z"/>
-<path d="M-15 7Q148 66 284 92Q405 140 520 161" stroke="#aec7ca" stroke-width="1.8" fill="none"/>
-<g fill="#a2c2c4"><path d="M281 95h5l4 103h-12Z"/><rect x="260" y="89" width="48" height="5" rx="2" transform="rotate(15 284 92)"/><path d="M268 90l15 19 14-10-13 16Z"/></g>
+<path d="M-15 7Q148 66 284 92Q405 140 520 161" stroke="#9dbde2" stroke-width="1.8" fill="none"/>
+<g fill="#94b8e3"><path d="M281 95h5l4 103h-12Z"/><rect x="260" y="89" width="48" height="5" rx="2" transform="rotate(15 284 92)"/><path d="M268 90l15 19 14-10-13 16Z"/></g>
 <use xlink:href="#chair" transform="translate(76 38) rotate(3) scale(1.09)"/><use xlink:href="#chair" transform="translate(194 72) scale(.86)"/><use xlink:href="#chair" transform="translate(361 120) scale(.68)"/><use xlink:href="#chair" transform="translate(459 149) scale(.51)"/>
-<g fill="#c6dedd">
+<g fill="#c0dcfa">
 <use xlink:href="#wood" transform="translate(1 86) scale(1.2)"/><use xlink:href="#wood" transform="translate(196 159) scale(.55)"/>
 <use xlink:href="#wood" transform="translate(1270 109) scale(1.13)"/><use xlink:href="#pine" transform="translate(1152 114) scale(.87)"/><use xlink:href="#pine" transform="translate(1124 145) scale(.62)"/>
 </g>
 <use xlink:href="#cabin" transform="translate(1165 139) scale(1.04)"/>
-<path fill="#e0efed" d="M0 160C259 181 454 234 665 243S1170 128 1440 193V280H0Z"/>
-<path fill="#f3f9f8" d="M0 246C300 155 476 256 774 244S1211 175 1440 161V280H0Z"/>
-<g fill="#a2c8c0"><use xlink:href="#pine" transform="translate(14 110) scale(1.57)"/><use xlink:href="#pine" transform="translate(66 152) scale(1.12)"/><use xlink:href="#pine" transform="translate(109 185) scale(.7)"/><use xlink:href="#pine" transform="translate(1370 85) scale(1.55)"/><use xlink:href="#pine" transform="translate(1310 132) scale(1.2)"/><use xlink:href="#pine" transform="translate(1437 62) scale(1.9)"/></g>
-<path fill="#d2e8e4" d="M0 221Q165 215 362 280H0ZM792 280C1056 253 1233 195 1440 204V280Z"/>
+<path fill="#daeeff" d="M0 160C259 181 454 234 665 243S1170 128 1440 193V280H0Z"/>
+<path fill="#f2f9ff" d="M0 246C300 155 476 256 774 244S1211 175 1440 161V280H0Z"/>
+<g fill="#92bff0"><use xlink:href="#pine" transform="translate(14 110) scale(1.57)"/><use xlink:href="#pine" transform="translate(66 152) scale(1.12)"/><use xlink:href="#pine" transform="translate(109 185) scale(.7)"/><use xlink:href="#pine" transform="translate(1370 85) scale(1.55)"/><use xlink:href="#pine" transform="translate(1310 132) scale(1.2)"/><use xlink:href="#pine" transform="translate(1437 62) scale(1.9)"/></g>
+<path fill="#cbe6ff" d="M0 221Q165 215 362 280H0ZM792 280C1056 253 1233 195 1440 204V280Z"/>
 </svg>
