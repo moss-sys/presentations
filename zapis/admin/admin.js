@@ -2,12 +2,15 @@
   'use strict';
   // Keep the dashboard independent of the booking app and external JS libraries.
   const byId = id => document.getElementById(id);
-  const primary = 'https://zapis.ohtapark-event.ru/api/lunch';
-  const reserve = 'https://rxiofatznihosafwfcmk.supabase.co/functions/v1/lunch-read';
+  const direct = 'https://zapis.ohtapark-event.ru/api/lunch';
+  const primary = 'https://rxiofatznihosafwfcmk.supabase.co/functions/v1/lunch-read';
   const alternate = 'https://okhta-lunch-booking.bakedalbum.chatgpt.site/api/lunch';
   const xlsxType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const offline = 'Основное и резервное подключения недоступны. Попробуйте раздать интернет с телефона и повторить вход.';
-  let host = location.search === '?reserve=1' ? reserve : primary, code = '', calendar, dates = [], rows = [], file, version = 0;
+  if (location.search === '?reserve=1') {
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+  let host = primary, code = '', calendar, dates = [], rows = [], file, version = 0;
   let daily = false, busy = false;
   function message(id, text) {
     byId(id).textContent = text;
@@ -52,31 +55,28 @@
     });
   }
   function setHost(endpoint) {
-    if (endpoint === host && endpoint !== reserve) return;
-    const wasReserve = host === reserve;
+    if (endpoint === host) return;
     host = endpoint;
-    const readOnly = host === reserve;
-    message('backupNotice',readOnly ? 'Резервное подключение. Доступны просмотр и скачивание. Для удаления записей нужно основное подключение.' : '');
-    byId('daily').textContent = readOnly ? 'По дням' : 'По дням / удаление';
-    if (wasReserve !== readOnly && daily) render();
+    message('backupNotice',host === primary ? '' : 'Подключение через запасной адрес.');
   }
   async function api(action, params) {
     const body = JSON.stringify(Object.assign({code:code, action:action}, params));
     const write = action === 'delete';
-    if (write && host === reserve) throw new Error('В резервном режиме удаление недоступно.');
-    const endpoints = write ? [host] : Array.from(new Set([host, primary, reserve, alternate]));
+    // The Supabase function is read-only. Send confirmed writes directly, once.
+    const endpoints = write ? [host === primary ? direct : host]
+      : Array.from(new Set([host, primary, direct, alternate]));
     const atStart = version;
     for (const endpoint of endpoints) {
       if (action === 'xlsx' && version !== atStart) throw new Error('Период изменился.');
       if (action === 'init' || (action === 'list' && byId('admin').hidden)) {
-        byId('enter').textContent = endpoint === reserve ? 'Подключаем резерв…' : 'Проверяем…';
+        byId('enter').textContent = endpoint === primary ? 'Проверяем…' : 'Подключаем резерв…';
       }
       let result;
       try {
-        result = await request(endpoint, body, action === 'xlsx' || write ? 20000 : endpoint === reserve ? 17000 : 5500);
+        result = await request(endpoint, body, action === 'xlsx' || write ? 20000 : endpoint === primary ? 17000 : 5500);
       } catch (e) { continue; }
       if (!result.ok || result.data.error) throw new Error(result.data.error || 'Сервер отклонил запрос.');
-      if (action !== 'xlsx' || atStart === version) setHost(endpoint);
+      if (!write && atStart === version) setHost(endpoint);
       return result.data;
     }
     throw new Error(action === 'delete' ? 'Ответ не получен. Обновите ведомость перед повторным удалением.' : offline);
@@ -179,7 +179,6 @@
         for (const row of matched) {
           const line = element('div', panel, '', 'daily-row');
           element('span', line, row.name);
-          if (host === reserve) continue;
           const btn = element('button', line, 'Удалить', 'textbtn danger');
           btn.disabled = busy;
           btn.onclick = () => removeBooking(row);
@@ -245,18 +244,24 @@
     message('error','');
     message('status','Обновляем ведомость…');
     try {
-      if (deletion) await api('delete', {name:deletion.name,date:deletion.date});
+      if (deletion) {
+        try {
+          await api('delete', {name:deletion.name,date:deletion.date});
+        } catch (e) {
+          message('error', e.message);
+        }
+      }
       present(await api('list', {start:start}));
     } catch (e) {
       message('status','');
-      message('error', e.message + ' Нажмите «Обновить», чтобы загрузить записи заново.');
+      message('error', (byId('error').textContent ? byId('error').textContent + ' ' : '') + e.message + ' Нажмите «Обновить», чтобы загрузить записи заново.');
       dates = []; rows = [];
       byId('start').value = start;
       byId('period').textContent = byId('summary').textContent = byId('report').textContent = '';
     } finally { setBusy(false); }
   }
   function removeBooking(row) {
-    if (!busy && host !== reserve && confirm('Удалить запись: ' + row.name + ', ' + dateLabel(row.date, true) + '?')) load(dates[0], row);
+    if (!busy && confirm('Удалить запись: ' + row.name + ', ' + dateLabel(row.date, true) + '?')) load(dates[0], row);
   }
   function view(showDaily) {
     daily = showDaily;
@@ -309,7 +314,6 @@
       message('authError', e.message);
     } finally { setBusy(false); }
   };
-  if (host === reserve) byId('login').querySelector('p').textContent = 'Резервный вход для просмотра и скачивания Excel. Введите обычный код администратора.';
   byId('boot').hidden = true;
   byId('enter').disabled = false;
 })();
