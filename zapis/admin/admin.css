@@ -1,0 +1,26 @@
+[hidden]{display:none!important}
+a.secondary,a.primary{padding:12px 15px;border-radius:10px;font-weight:700;line-height:1.35;text-decoration:none}
+a.primary{font-size:14px}
+a:focus-visible{outline:3px solid #287bc7;outline-offset:3px}
+#boot{margin-top:16px}
+#status{font-size:14px;color:var(--muted);margin:12px 0;overflow-wrap:anywhere}
+#period{font-weight:bold}
+.files{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar label{margin:0}
+.toolbar button[aria-pressed=true]{background:var(--pale);border-color:#85bdea}
+.admin .sectiontop{flex-wrap:wrap;gap:16px}
+.admin .toolbar{margin:18px 0}
+#report th:first-child{z-index:1}
+#report td:first-child{max-width:305px;white-space:normal;overflow-wrap:anywhere}
+#report .daily-row span{overflow-wrap:anywhere}
+#report .empty{color:var(--muted);margin:0}
+@media(max-width:740px){
+ .files{width:100%;gap:8px}
+ .files .secondary{flex:1}
+ .toolbar input[type=date]{max-width:162px}
+ #report td:first-child{max-width:145px}
+ .admin .toolbar button{flex:auto}
+ .switch{flex-wrap:nowrap}
+ .switch button{white-space:normal}
+}
+@media(max-width:370px){.summary{grid-template-columns:repeat(2,1fr)}}
