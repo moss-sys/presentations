@@ -3,10 +3,11 @@
   // Keep the dashboard independent of the booking app and external JS libraries.
   const byId = id => document.getElementById(id);
   const primary = 'https://zapis.ohtapark-event.ru/api/lunch';
+  const reserve = 'https://rxiofatznihosafwfcmk.supabase.co/functions/v1/lunch-read';
   const alternate = 'https://okhta-lunch-booking.bakedalbum.chatgpt.site/api/lunch';
   const xlsxType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-  const offline = 'Нет связи с сервером записей. Проверьте подключение или попробуйте другую сеть.';
-  let host = primary, code = '', calendar, dates = [], rows = [], file, version = 0;
+  const offline = 'Основное и резервное подключения недоступны. Попробуйте раздать интернет с телефона и повторить вход.';
+  let host = location.search === '?reserve=1' ? reserve : primary, code = '', calendar, dates = [], rows = [], file, version = 0;
   let daily = false, busy = false;
   function message(id, text) {
     byId(id).textContent = text;
@@ -50,18 +51,32 @@
       xhr.send(body);
     });
   }
+  function setHost(endpoint) {
+    if (endpoint === host && endpoint !== reserve) return;
+    const wasReserve = host === reserve;
+    host = endpoint;
+    const readOnly = host === reserve;
+    message('backupNotice',readOnly ? 'Резервное подключение. Доступны просмотр и скачивание. Для удаления записей нужно основное подключение.' : '');
+    byId('daily').textContent = readOnly ? 'По дням' : 'По дням / удаление';
+    if (wasReserve !== readOnly && daily) render();
+  }
   async function api(action, params) {
     const body = JSON.stringify(Object.assign({code:code, action:action}, params));
-    const endpoints = [host];
-    if (action !== 'delete') endpoints.push(host === primary ? alternate : primary);
-    if (action === 'init' || action === 'list') endpoints.push(host);
+    const write = action === 'delete';
+    if (write && host === reserve) throw new Error('В резервном режиме удаление недоступно.');
+    const endpoints = write ? [host] : Array.from(new Set([host, primary, reserve, alternate]));
+    const atStart = version;
     for (const endpoint of endpoints) {
+      if (action === 'xlsx' && version !== atStart) throw new Error('Период изменился.');
+      if (action === 'init' || (action === 'list' && byId('admin').hidden)) {
+        byId('enter').textContent = endpoint === reserve ? 'Подключаем резерв…' : 'Проверяем…';
+      }
       let result;
       try {
-        result = await request(endpoint, body, action === 'xlsx' || action === 'delete' ? 20000 : 8500);
+        result = await request(endpoint, body, action === 'xlsx' || write ? 20000 : endpoint === reserve ? 17000 : 5500);
       } catch (e) { continue; }
       if (!result.ok || result.data.error) throw new Error(result.data.error || 'Сервер отклонил запрос.');
-      host = endpoint;
+      if (action !== 'xlsx' || atStart === version) setHost(endpoint);
       return result.data;
     }
     throw new Error(action === 'delete' ? 'Ответ не получен. Обновите ведомость перед повторным удалением.' : offline);
@@ -164,6 +179,7 @@
         for (const row of matched) {
           const line = element('div', panel, '', 'daily-row');
           element('span', line, row.name);
+          if (host === reserve) continue;
           const btn = element('button', line, 'Удалить', 'textbtn danger');
           btn.disabled = busy;
           btn.onclick = () => removeBooking(row);
@@ -240,7 +256,7 @@
     } finally { setBusy(false); }
   }
   function removeBooking(row) {
-    if (!busy && confirm('Удалить запись: ' + row.name + ', ' + dateLabel(row.date, true) + '?')) load(dates[0], row);
+    if (!busy && host !== reserve && confirm('Удалить запись: ' + row.name + ', ' + dateLabel(row.date, true) + '?')) load(dates[0], row);
   }
   function view(showDaily) {
     daily = showDaily;
@@ -293,6 +309,7 @@
       message('authError', e.message);
     } finally { setBusy(false); }
   };
+  if (host === reserve) byId('login').querySelector('p').textContent = 'Резервный вход для просмотра и скачивания Excel. Введите обычный код администратора.';
   byId('boot').hidden = true;
   byId('enter').disabled = false;
 })();
