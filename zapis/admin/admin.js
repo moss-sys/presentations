@@ -2,15 +2,13 @@
   'use strict';
   // Keep the dashboard independent of the booking app and external JS libraries.
   const byId = id => document.getElementById(id);
-  const direct = 'https://zapis.ohtapark-event.ru/api/lunch';
-  const primary = 'https://rxiofatznihosafwfcmk.supabase.co/functions/v1/lunch-read';
-  const alternate = 'https://okhta-lunch-booking.bakedalbum.chatgpt.site/api/lunch';
+  const endpoint = 'https://rxiofatznihosafwfcmk.supabase.co/functions/v1/lunch';
   const xlsxType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-  const offline = 'Основное и резервное подключения недоступны. Попробуйте раздать интернет с телефона и повторить вход.';
+  const offline = 'Нет связи с сервером записей. Проверьте подключение и повторите вход.';
   if (location.search === '?reserve=1') {
     history.replaceState(null, '', location.pathname + location.hash);
   }
-  let host = primary, code = '', calendar, dates = [], rows = [], file, version = 0;
+  let code = '', calendar, dates = [], rows = [], file, version = 0;
   let daily = false, busy = false;
   function message(id, text) {
     byId(id).textContent = text;
@@ -33,7 +31,7 @@
     busy = value;
     byId('enter').disabled = byId('code').disabled = value;
     byId('enter').textContent = value ? 'Проверяем…' : 'Войти';
-    document.querySelectorAll('.toolbar button, .toolbar input, .daily-row button, #logout').forEach(el => {
+    document.querySelectorAll('.toolbar button, .toolbar input, .daily-row button, .remove-tick, #logout').forEach(el => {
       el.disabled = value;
     });
   }
@@ -54,32 +52,21 @@
       xhr.send(body);
     });
   }
-  function setHost(endpoint) {
-    if (endpoint === host) return;
-    host = endpoint;
-    message('backupNotice',host === primary ? '' : 'Подключение через запасной адрес.');
-  }
   async function api(action, params) {
     const body = JSON.stringify(Object.assign({code:code, action:action}, params));
     const write = action === 'delete';
-    // The Supabase function is read-only. Send confirmed writes directly, once.
-    const endpoints = write ? [host === primary ? direct : host]
-      : Array.from(new Set([host, primary, direct, alternate]));
     const atStart = version;
-    for (const endpoint of endpoints) {
+    for (let attempt=0; attempt<(write ? 1 : 2); attempt++) {
       if (action === 'xlsx' && version !== atStart) throw new Error('Период изменился.');
-      if (action === 'init' || (action === 'list' && byId('admin').hidden)) {
-        byId('enter').textContent = endpoint === primary ? 'Проверяем…' : 'Подключаем резерв…';
-      }
+      if (attempt) await new Promise(resolve => setTimeout(resolve, 450));
       let result;
       try {
-        result = await request(endpoint, body, action === 'xlsx' || write ? 20000 : endpoint === primary ? 17000 : 5500);
+        result = await request(endpoint, body, 18000);
       } catch (e) { continue; }
       if (!result.ok || result.data.error) throw new Error(result.data.error || 'Сервер отклонил запрос.');
-      if (!write && atStart === version) setHost(endpoint);
       return result.data;
     }
-    throw new Error(action === 'delete' ? 'Ответ не получен. Обновите ведомость перед повторным удалением.' : offline);
+    throw new Error(write ? 'Ответ на удаление не получен. Проверьте список перед повторной попыткой.' : offline);
   }
   function clearFiles() {
     version++;
@@ -167,6 +154,7 @@
     const report = byId('report');
     report.textContent = '';
     if (!dates.length) return;
+    byId('deleteHint').hidden = daily || !rows.length;
     const search = normalize(byId('search').value);
     const people = names().filter(name => normalize(name).includes(search));
     if (daily) {
@@ -187,7 +175,7 @@
       return;
     }
     if (!people.length) {
-      element('p', report, search ? 'Ничего не найдено' : 'Записей пока нет', 'empty');
+      element('p', report, search ? 'Ничего не найдено' : dates[0] !== calendar.dates[0] ? 'На эти даты заявок нет. Чтобы увидеть текущий набор, нажмите «Неделя записи».' : 'Записей пока нет', 'empty');
       return;
     }
     const table = element('table', element('div', report, '', 'table-scroll'));
@@ -200,7 +188,13 @@
       const booked = rows.filter(r => r.name === name).map(r => r.date);
       for (const day of dates) {
         const td = element('td', line);
-        if (booked.includes(day)) element('span', td, '✓', 'tick');
+        if (booked.includes(day)) {
+          const btn = element('button', td, '✓', 'tick remove-tick');
+          btn.title = 'Удалить запись — ' + name + ', ' + dateLabel(day, true);
+          btn.setAttribute('aria-label',btn.title);
+          btn.disabled = busy;
+          btn.onclick = () => removeBooking({name:name,date:day});
+        }
         else td.textContent = '—';
       }
       element('td', line, booked.length);
@@ -242,11 +236,13 @@
     setBusy(true);
     clearFiles();
     message('error','');
+    message('deleted','');
     message('status','Обновляем ведомость…');
     try {
       if (deletion) {
         try {
-          await api('delete', {name:deletion.name,date:deletion.date});
+          const result = await api('delete', {name:deletion.name,date:deletion.date});
+          message('deleted',result.deleted ? 'Запись удалена.' : 'Этой записи уже нет в ведомости.');
         } catch (e) {
           message('error', e.message);
         }
@@ -255,6 +251,7 @@
     } catch (e) {
       message('status','');
       message('error', (byId('error').textContent ? byId('error').textContent + ' ' : '') + e.message + ' Нажмите «Обновить», чтобы загрузить записи заново.');
+      byId('deleteHint').hidden = true;
       dates = []; rows = [];
       byId('start').value = start;
       byId('period').textContent = byId('summary').textContent = byId('report').textContent = '';

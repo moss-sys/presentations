@@ -24,3 +24,8 @@ a:focus-visible{outline:3px solid #287bc7;outline-offset:3px}
  .switch button{white-space:normal}
 }
 @media(max-width:370px){.summary{grid-template-columns:repeat(2,1fr)}}
+
+button.remove-tick{padding:0;min-width:32px;min-height:32px;border-radius:50%}
+button.remove-tick:hover,button.remove-tick:focus-visible{background:#ffebe7;color:#9b3235}
+#daily{color:#8f342f}
+#daily.on{background:#fff0ee}
